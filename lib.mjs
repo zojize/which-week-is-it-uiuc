@@ -10,6 +10,8 @@ const semesters = [
   { name: 'Fall 2026',   year: '2026\u20132027', start: '2026-08-24', end: '2026-12-09', breaks: [
     { name: 'Fall Break',   start: '2026-11-21', end: '2026-11-29' },
   ]},
+  { name: 'Winter Session', year: '2026\u20132027', start: '2026-12-18', end: '2027-01-15',
+    weekOneMonday: '2026-12-21', breaks: [] },
   { name: 'Spring 2027', year: '2026\u20132027', start: '2027-01-19', end: '2027-05-05', breaks: [
     { name: 'Spring Break', start: '2027-03-13', end: '2027-03-21' },
   ]},
@@ -67,4 +69,9 @@ function weekOf(semStart, date, breaks = []) {
   return Math.floor((dateUTC - firstMondayUTC) / 86400000 / 7) + 1 - skippedBreakWeeks.size;
 }
 
-export { semesters, ordinalSuffix, parseLocal, mondayKey, weekOf };
+function semesterWeek({ start, weekOneMonday, breaks }, date) {
+  // Winter's opening Friday and weekend belong to the first full week.
+  return Math.max(1, weekOf(weekOneMonday ?? start, date, breaks));
+}
+
+export { semesters, ordinalSuffix, parseLocal, mondayKey, weekOf, semesterWeek };

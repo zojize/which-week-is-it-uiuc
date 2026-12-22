@@ -7,6 +7,9 @@ on:
     # Avoid the busy start of the hour and account for daylight saving time.
     - cron: '17 0 * * 1'
       timezone: America/Chicago
+    # Refresh after Winter Session and on the first day of Spring 2027.
+    - cron: '17 0 16,19 1 *'
+      timezone: America/Chicago
     # Spring break starts on a Saturday in March.
     - cron: '17 0 * 3 6'
       timezone: America/Chicago

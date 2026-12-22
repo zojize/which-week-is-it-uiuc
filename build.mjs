@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { Resvg } from '@resvg/resvg-js';
-import { semesters, ordinalSuffix, parseLocal, weekOf } from './lib.mjs';
+import { semesters, ordinalSuffix, parseLocal, semesterWeek } from './lib.mjs';
 
 // Exported for testing — uses new Date() internally so the date can be
 // controlled in tests via vi.setSystemTime().
@@ -34,7 +34,7 @@ export function buildContent() {
       content = `<div class="off-semester">${currentBreak.name}</div>
     <div class="semester-info">${current.name} &middot; ${current.year}</div>`;
     } else {
-      const weekNum = weekOf(current.start, today, current.breaks);
+      const weekNum = semesterWeek(current, today);
       const suffix = ordinalSuffix(weekNum);
       title = `${weekNum}${suffix} Week — UIUC`;
       content = `<div class="week-display">${weekNum}<sup>${suffix}</sup> Week</div>
@@ -59,7 +59,7 @@ export function buildContent() {
       ogSubText = `${current.name} · ${current.year}`;
       ogDescription = `It's ${currentBreak.name} for ${current.name} at UIUC.`;
     } else {
-      const weekNum = weekOf(current.start, today, current.breaks);
+      const weekNum = semesterWeek(current, today);
       const suffix = ordinalSuffix(weekNum);
       ogMainText = `${weekNum}${suffix} Week`;
       ogSubText = `${current.name} · ${current.year}`;

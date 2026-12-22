@@ -86,6 +86,33 @@ beforeAll(() => { vi.useFakeTimers(); });
 afterAll(() => { vi.useRealTimers(); });
 
 it.each([
+  ['2026-12-17', 'Not in session'],
+  ['2026-12-18', '1st Week'],
+  ['2026-12-21', '1st Week'],
+  ['2026-12-25', '1st Week'],
+  ['2026-12-27', '1st Week'],
+  ['2026-12-28', '2nd Week'],
+  ['2027-01-01', '2nd Week'],
+  ['2027-01-04', '3rd Week'],
+  ['2027-01-11', '4th Week'],
+  ['2027-01-15', '4th Week'],
+  ['2027-01-16', 'Not in session'],
+  ['2027-01-18', 'Not in session'],
+])('shows %s as %s around Winter Session', (date, label) => {
+  vi.setSystemTime(parseLocal(date));
+  const { content, ogMainText, ogSubText, ogDescription } = buildContent();
+  document.body.innerHTML = content;
+
+  expect(locator('.week-display, .off-semester')?.textContent).toBe(label);
+  expect(ogMainText).toBe(label);
+  if (label !== 'Not in session') {
+    expect(ogSubText).toBe('Winter Session · 2026–2027');
+    expect(ogDescription).toContain('Winter Session');
+  }
+});
+
+it.each([
+  ['2027-01-19', '1st Week'],
   ['2027-03-12', '8th Week'],
   ['2027-03-13', 'Spring Break'],
   ['2027-03-17', 'Spring Break'],
@@ -140,16 +167,18 @@ describe.each(semesters)('$name', (sem) => {
         const el = locator('.week-display');
         expect(el, `${dateStr}: expected .week-display element`).not.toBeNull();
 
-        const weekNum = weekOf(sem.start, day, sem.breaks);
+        const weekNum = sem.weekOneMonday && dateStr < sem.weekOneMonday
+          ? 1
+          : weekOf(sem.weekOneMonday ?? sem.start, day, sem.breaks);
         const suffix = ordinalSuffix(weekNum);
         // textContent of "7<sup>th</sup> Week" → "7th Week"
-        expect(el.textContent, `${dateStr}: week number`).toContain(`${weekNum}${suffix}`);
+        expect(el.textContent, `${dateStr}: week number`).toBe(`${weekNum}${suffix} Week`);
 
         const semInfo = locator('.semester-info');
         expect(semInfo, `${dateStr}: expected .semester-info element`).not.toBeNull();
         expect(semInfo.textContent, `${dateStr}: semester info`).toContain(sem.name);
 
-        all.push([dateStr, `${weekNum}${suffix} Week`]);
+        all.push([dateStr, el.textContent]);
       }
     }
 

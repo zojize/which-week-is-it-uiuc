@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Which Week Is It? — UIUC</title>
-  <meta property="og:title" content="Which Week Is It? — UIUC">
-  <meta property="og:description" content="UIUC is not currently in session.">
+  <title>1st Week — UIUC</title>
+  <meta property="og:title" content="1st Week — UIUC">
+  <meta property="og:description" content="It's the 1st week of Winter Session at UIUC.">
   <meta property="og:image" content="https://zojize.github.io/which-week-is-it-uiuc/og.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -73,8 +73,8 @@
   </style>
 </head>
 <body>
-  <div id="app"><div class="off-semester">Not in session</div>
-    <div class="off-semester-sub">Classes resume 2027-01-19</div></div>
+  <div id="app"><div class="week-display">1<sup>st</sup> Week</div>
+    <div class="semester-info">Winter Session &middot; 2026–2027</div></div>
 
   <script>
     // Semester data and date helpers — injected from lib.mjs at build time
@@ -90,6 +90,8 @@
   { name: 'Fall 2026',   year: '2026\u20132027', start: '2026-08-24', end: '2026-12-09', breaks: [
     { name: 'Fall Break',   start: '2026-11-21', end: '2026-11-29' },
   ]},
+  { name: 'Winter Session', year: '2026\u20132027', start: '2026-12-18', end: '2027-01-15',
+    weekOneMonday: '2026-12-21', breaks: [] },
   { name: 'Spring 2027', year: '2026\u20132027', start: '2027-01-19', end: '2027-05-05', breaks: [
     { name: 'Spring Break', start: '2027-03-13', end: '2027-03-21' },
   ]},
@@ -147,6 +149,11 @@ function weekOf(semStart, date, breaks = []) {
   return Math.floor((dateUTC - firstMondayUTC) / 86400000 / 7) + 1 - skippedBreakWeeks.size;
 }
 
+function semesterWeek({ start, weekOneMonday, breaks }, date) {
+  // Winter's opening Friday and weekend belong to the first full week.
+  return Math.max(1, weekOf(weekOneMonday ?? start, date, breaks));
+}
+
 
     function getCST() {
       return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }));
@@ -174,7 +181,7 @@ function weekOf(semStart, date, breaks = []) {
             `<div class="off-semester">${currentBreak.name}</div>` +
             `<div class="semester-info">${current.name} \u00b7 ${current.year}</div>`;
         } else {
-          const weekNum = weekOf(current.start, today, current.breaks);
+          const weekNum = semesterWeek(current, today);
           const suffix = ordinalSuffix(weekNum);
           document.title = `${weekNum}${suffix} Week \u2014 UIUC`;
           app.innerHTML =
@@ -194,16 +201,15 @@ function weekOf(semStart, date, breaks = []) {
       }
     }
 
-    // Schedule re-render at next Monday 00:00 CST
+    // Sessions and breaks can start or end on any day.
     function scheduleNextUpdate() {
       const cst = getCST();
-      const msUntilNextMonday =
-        ((8 - cst.getDay()) % 7 || 7) * 86400000
+      const msUntilMidnight = 86400000
         - cst.getHours() * 3600000
         - cst.getMinutes() * 60000
         - cst.getSeconds() * 1000
         - cst.getMilliseconds();
-      setTimeout(() => { render(); scheduleNextUpdate(); }, msUntilNextMonday);
+      setTimeout(() => { render(); scheduleNextUpdate(); }, msUntilMidnight);
     }
 
     // Static content is already rendered; only re-render if stale

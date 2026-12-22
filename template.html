@@ -105,7 +105,7 @@
             `<div class="off-semester">${currentBreak.name}</div>` +
             `<div class="semester-info">${current.name} \u00b7 ${current.year}</div>`;
         } else {
-          const weekNum = weekOf(current.start, today, current.breaks);
+          const weekNum = semesterWeek(current, today);
           const suffix = ordinalSuffix(weekNum);
           document.title = `${weekNum}${suffix} Week \u2014 UIUC`;
           app.innerHTML =
@@ -125,16 +125,15 @@
       }
     }
 
-    // Schedule re-render at next Monday 00:00 CST
+    // Sessions and breaks can start or end on any day.
     function scheduleNextUpdate() {
       const cst = getCST();
-      const msUntilNextMonday =
-        ((8 - cst.getDay()) % 7 || 7) * 86400000
+      const msUntilMidnight = 86400000
         - cst.getHours() * 3600000
         - cst.getMinutes() * 60000
         - cst.getSeconds() * 1000
         - cst.getMilliseconds();
-      setTimeout(() => { render(); scheduleNextUpdate(); }, msUntilNextMonday);
+      setTimeout(() => { render(); scheduleNextUpdate(); }, msUntilMidnight);
     }
 
     // Static content is already rendered; only re-render if stale
