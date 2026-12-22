@@ -11,7 +11,7 @@ const semesters = [
     { name: 'Fall Break',   start: '2026-11-21', end: '2026-11-29' },
   ]},
   { name: 'Spring 2027', year: '2026\u20132027', start: '2027-01-19', end: '2027-05-05', breaks: [
-    // Spring Break dates TBD; calendar not yet published
+    { name: 'Spring Break', start: '2027-03-13', end: '2027-03-21' },
   ]},
 ];
 

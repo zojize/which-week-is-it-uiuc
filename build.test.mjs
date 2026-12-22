@@ -85,6 +85,25 @@ function locator(selector) {
 beforeAll(() => { vi.useFakeTimers(); });
 afterAll(() => { vi.useRealTimers(); });
 
+it.each([
+  ['2027-03-12', '8th Week'],
+  ['2027-03-13', 'Spring Break'],
+  ['2027-03-17', 'Spring Break'],
+  ['2027-03-21', 'Spring Break'],
+  ['2027-03-22', '9th Week'],
+  ['2027-03-29', '10th Week'],
+  ['2027-05-05', '15th Week'],
+])('shows %s as %s on the page and in link previews', (date, label) => {
+  vi.setSystemTime(parseLocal(date));
+  const { content, title, ogMainText, ogDescription } = buildContent();
+  document.body.innerHTML = content;
+
+  expect(locator('.week-display, .off-semester')?.textContent).toBe(label);
+  expect(title).toBe(`${label} — UIUC`);
+  expect(ogMainText).toBe(label);
+  expect(ogDescription).toContain('Spring 2027');
+});
+
 describe.each(semesters)('$name', (sem) => {
   
   it('shows correct week number and semester for every day', () => {
